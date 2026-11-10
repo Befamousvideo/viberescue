@@ -41,6 +41,10 @@ export const adminLink = (id, action) => `${BASE}/api/n/admin?id=${encodeURIComp
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const clean = (v, n) => String(v || "").replace(/[\r\n\t]+/g, " ").trim().slice(0, n);
 export async function send(to, subject, html, replyTo) {
+  if (!to) {
+    console.warn("NOTIFY_TO is not set; skipping notify email");
+    return false;
+  }
   if (!process.env.RESEND_API_KEY) return false;
   const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from: FROM, to: [to], subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }) });
