@@ -32,6 +32,10 @@ function normUrl(v) {
   try { const u = new URL(s); if (!["http:", "https:"].includes(u.protocol) || !u.hostname.includes(".")) return ""; return u.toString(); } catch { return ""; }
 }
 async function send(to, subject, html, replyTo) {
+  if (!to) {
+    console.warn("NOTIFY_TO is not set; skipping notify email");
+    return false;
+  }
   const r = await fetch("https://api.resend.com/emails", { method: "POST",
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from: FROM, to: [to], subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }) });
